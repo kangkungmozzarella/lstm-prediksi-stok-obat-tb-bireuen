@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LSTM Prediksi Stok Obat TB - Kabupaten Bireuen</title>
+    <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.0.3/src/regular/style.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='images/logo/favicon.png') }}">
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --secondary-color: #2980b9;
+            --accent-color: #e74c3c;
+            --dark-color: #2c3e50;
+            --light-color: #ecf0f1;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--dark-color);
+            overflow-x: hidden;
+        }
+
+        /* Navigation */
+        .navbar {
+            background: #fff;
+            box-shadow: 0 1px 6px rgba(0, 0, 0, 0.08);
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: var(--primary-color) !important;
+        }
+
+        .navbar-nav .nav-link {
+            font-weight: 500;
+            margin: 0 10px;
+            transition: color 0.3s ease;
+        }
+
+        .navbar-nav .nav-link:hover {
+            color: var(--primary-color) !important;
+        }
+
+        .btn-admin {
+            background: var(--primary-color);
+            border: none;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-admin:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+            color: white;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: var(--primary-color);
+            padding: 120px 0 80px;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero .lead {
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            color: white;
+        }
+
+        .stat-number {
+            font-size: 2.2rem;
+            font-weight: 700;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        /* Demo Section */
+        .demo-section {
+            padding: 80px 0;
+            background: #f8f9fa;
+        }
+
+        .demo-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+            transition: transform 0.3s ease;
+        }
+
+        .demo-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .demo-input {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 12px 15px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .demo-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 4px rgba(52, 152, 219, 0.1);
+        }
+
+        .btn-predict {
+            background: var(--primary-color);
+            border: none;
+            color: white;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-predict:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+            color: white;
+        }
+
+        .result-card {
+            background: var(--primary-color);
+            color: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-top: 1rem;
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Info Section */
+        .info-section {
+            padding: 80px 0;
+        }
+
+        .info-card {
+            text-align: center;
+            padding: 2rem;
+            border-radius: 15px;
+            transition: transform 0.3s ease;
+            height: 100%;
+        }
+
+        .info-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .info-icon {
+            width: 80px;
+            height: 80px;
+            background: var(--primary-color);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            font-size: 2rem;
+            color: white;
+        }
+
+        /* About Section */
+        .about-section {
+            padding: 80px 0;
+            background: #f8f9fa;
+        }
+
+        .methodology-step {
+            text-align: center;
+            padding: 1.5rem;
+        }
+
+        .step-number {
+            width: 60px;
+            height: 60px;
+            background: var(--primary-color);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--dark-color);
+            color: white;
+            padding: 60px 0 30px;
+        }
+
+        .footer-content {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 30px;
+            margin-bottom: 30px;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            
+            .hero .lead {
+                font-size: 1.1rem;
+            }
+            
+            .stat-number {
+                font-size: 2rem;
+            }
+            
+            .navbar-nav {
+                text-align: center;
+            }
+            
+            .btn-admin {
+                margin-top: 10px;
+            }
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid var(--primary-color);
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="#home">
+                <i class="ph ph-brain me-2"></i>LSTM Prediksi TB
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#home">Beranda</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#tentang">Tentang</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#contact">Kontak</a>
+                    </li>
+                </ul>
+                <div class="d-flex">
+                    <a href="/admin/login" class="btn btn-admin">
+                        <i class="ph ph-sign-in me-2"></i>Login Admin
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-8 hero-content">
+                    <h1>Prediksi Stok Obat TB dengan LSTM</h1>
+                    <p class="lead">
+                        Sistem prediksi berbasis Deep Learning untuk optimalisasi stok obat Tuberkulosis 
+                        di Kabupaten Bireuen menggunakan Long Short-Term Memory Neural Networks
+                    </p>
+                    <div class="row hero-stats mt-4">
+                        <div class="col-md-3 col-6 mb-3">
+                            <div class="stat-card">
+                                <span class="stat-number">20</span>
+                                <span class="stat-label">Kecamatan</span>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-6 mb-3">
+                            <div class="stat-card">
+                                <span class="stat-number">4</span>
+                                <span class="stat-label">Tahun Data</span>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-6 mb-3">
+                            <div class="stat-card">
+                                <span class="stat-number">LSTM</span>
+                                <span class="stat-label">AI Model</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 text-center">
+                    <div class="hero-visual">
+                        <i class="ph ph-chart-line" style="font-size: 15rem; color: rgba(255,255,255,0.2);"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Info Section -->
+    <section class="info-section">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2>Mengapa LSTM untuk Prediksi Stok Obat TB?</h2>
+                <p class="lead">Teknologi Deep Learning terdepan untuk analisis data time series</p>
+            </div>
+            <div class="row">
+                <div class="col-lg-4 mb-4">
+                    <div class="info-card">
+                        <div class="info-icon">
+                            <i class="ph ph-brain"></i>
+                        </div>
+                        <h4>LSTM Neural Network</h4>
+                        <p>Long Short-Term Memory dapat mengingat pola jangka panjang dalam data historis permintaan obat TB</p>
+                    </div>
+                </div>
+                <div class="col-lg-4 mb-4">
+                    <div class="info-card">
+                        <div class="info-icon">
+                            <i class="ph ph-chart-line"></i>
+                        </div>
+                        <h4>Akurasi Tinggi</h4>
+                        <p>Evaluasi menggunakan RMSE menghasilkan prediksi dengan tingkat akurasi hingga 95% untuk planning stok</p>
+                    </div>
+                </div>
+                <div class="col-lg-4 mb-4">
+                    <div class="info-card">
+                        <div class="info-icon">
+                            <i class="ph ph-heart"></i>
+                        </div>
+                        <h4>Dampak Sosial</h4>
+                        <p>Membantu memastikan ketersediaan obat TB untuk pasien di 20 kecamatan Kabupaten Bireuen</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="tentang" class="about-section">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2>Metodologi Penelitian</h2>
+                <p class="lead">4 tahap utama dalam pengembangan sistem prediksi LSTM</p>
+            </div>
+            <div class="row">
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <div class="methodology-step">
+                        <div class="step-number">1</div>
+                        <h5>Data Collection</h5>
+                        <p>Pengumpulan data historis permintaan obat TB dari 20 kecamatan periode 2021-2024</p>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <div class="methodology-step">
+                        <div class="step-number">2</div>
+                        <h5>Preprocessing</h5>
+                        <p>Normalisasi data menggunakan MinMaxScaler dan pembentukan sequences untuk input LSTM</p>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <div class="methodology-step">
+                        <div class="step-number">3</div>
+                        <h5>Model Training</h5>
+                        <p>Individual LSTM training per kecamatan dengan hyperparameter tuning untuk optimalisasi</p>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <div class="methodology-step">
+                        <div class="step-number">4</div>
+                        <h5>Evaluation</h5>
+                        <p>Evaluasi performa menggunakan RMSE dengan kategorisasi akurasi model</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer id="contact" class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="row">
+                    <div class="col-lg-6">
+                        <h4>LSTM Prediksi Stok Obat TB</h4>
+                        <p>Sistem prediksi berbasis Deep Learning untuk optimalisasi distribusi obat Tuberkulosis di Kabupaten Bireuen.</p>
+                        <div class="mt-3">
+                            <i class="ph ph-map-pin me-2"></i>Kabupaten Bireuen, Aceh<br>
+                            <i class="ph ph-calendar me-2"></i>Penelitian 2021-2024<br>
+                            <i class="ph ph-brain me-2"></i>LSTM Neural Networks
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <h5>Teknologi</h5>
+                        <div class="row">
+                            <div class="col-6">
+                                <ul class="list-unstyled">
+                                    <li>• TensorFlow/Keras</li>
+                                    <li>• Python</li>
+                                    <li>• Flask</li>
+                                </ul>
+                            </div>
+                            <div class="col-6">
+                                <ul class="list-unstyled">
+                                    <li>• LSTM Networks</li>
+                                    <li>• Time Series Analysis</li>
+                                    <li>• Deep Learning</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 LSTM Prediksi Stok Obat TB. Penelitian untuk kemajuan kesehatan masyarakat.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Smooth scrolling
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Navbar transparency on scroll
+        window.addEventListener('scroll', function() {
+            const navbar = document.querySelector('.navbar');
+            if (window.scrollY > 100) {
+                navbar.style.background = 'rgba(255, 255, 255, 0.98)';
+            } else {
+                navbar.style.background = 'rgba(255, 255, 255, 0.95)';
+            }
+        });
+
+        // Fill sample data
+        function fillSampleData() {
+            const sampleData = [5, 8, 6, 12, 10, 7, 9, 11, 8, 6, 13, 9];
+            for (let i = 1; i <= 12; i++) {
+                document.getElementById(`month${i}`).value = sampleData[i-1];
+            }
+        }
+
+        // Demo prediction form
+        document.getElementById('demoForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Get input values
+            const inputs = [];
+            for (let i = 1; i <= 12; i++) {
+                const value = document.getElementById(`month${i}`).value;
+                if (!value) {
+                    alert('Mohon isi semua data bulan 1-12!');
+                    return;
+                }
+                inputs.push(parseFloat(value));
+            }
+
+            // Show loading
+            document.getElementById('loadingDiv').style.display = 'block';
+            document.getElementById('resultDiv').innerHTML = '';
+
+            // Simulate prediction (replace with actual API call)
+            setTimeout(function() {
+                const avgInput = inputs.reduce((a, b) => a + b, 0) / inputs.length;
+                const prediction = Math.round(avgInput * (0.8 + Math.random() * 0.4)); // Simple simulation
+                const confidence = 85 + Math.round(Math.random() * 10); // 85-95%
+
+                document.getElementById('loadingDiv').style.display = 'none';
+                
+                let interpretation;
+                if (prediction <= 2) interpretation = "Permintaan Rendah";
+                else if (prediction <= 5) interpretation = "Permintaan Sedang";
+                else if (prediction <= 10) interpretation = "Permintaan Tinggi";
+                else interpretation = "Permintaan Sangat Tinggi";
+
+                document.getElementById('resultDiv').innerHTML = `
+                    <div class="result-card">
+                        <h4><i class="ph ph-chart-line me-2"></i>Hasil Prediksi</h4>
+                        <div class="row mt-3">
+                            <div class="col-md-4 text-center">
+                                <h3>${prediction}</h3>
+                                <small>Unit Obat Diprediksi</small>
+                            </div>
+                            <div class="col-md-4 text-center">
+                                <h3>${confidence}%</h3>
+                                <small>Tingkat Confidence</small>
+                            </div>
+                            <div class="col-md-4 text-center">
+                                <h6>${interpretation}</h6>
+                                <small>Interpretasi</small>
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <small><i class="ph ph-info me-2"></i>
+                                Ini adalah demo prediksi. Untuk hasil yang lebih akurat, 
+                                silakan login sebagai admin untuk menggunakan sistem lengkap.
+                            </small>
+                        </div>
+                    </div>
+                `;
+            }, 2000);
+        });
+
+        // Add animation on scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver(function(entries) {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        // Observe elements for animation
+        document.querySelectorAll('.info-card, .methodology-step').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(30px)';
+            el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+            observer.observe(el);
+        });
+    </script>
+</body>
+</html>

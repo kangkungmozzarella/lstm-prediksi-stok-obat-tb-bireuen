@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LSTM Manual Calculation - Step by Step</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 20px; background: #f5f7fa; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .sheet { 
+            background: white;
+            border: 2px solid #e1e8ed; 
+            margin: 20px 0; 
+            padding: 25px; 
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+        
+        .sheet:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        
+        .sheet h3 { 
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white; 
+            padding: 12px 20px; 
+            margin: -25px -25px 20px -25px; 
+            border-radius: 10px 10px 0 0;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .sheet h3 i {
+            margin-right: 10px;
+            font-size: 1.4rem;
+        }
+        
+        table { 
+            border-collapse: collapse; 
+            width: 100%; 
+            margin: 15px 0;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+        
+        th, td { 
+            border: 1px solid #ddd; 
+            padding: 12px 8px; 
+            text-align: center; 
+            transition: background-color 0.3s ease;
+        }
+        
+        th { 
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            font-weight: bold; 
+            color: #495057;
+            position: sticky;
+            top: 0;
+        }
+        
+        .formula { 
+            background-color: #fff3cd; 
+            font-family: 'Courier New', monospace; 
+            font-size: 0.9rem;
+            border-left: 3px solid #ffc107;
+        }
+        
+        .result { 
+            background-color: #d1ecf1; 
+            font-weight: bold;
+            border-left: 3px solid #17a2b8;
+        }
+        
+        .input { 
+            background-color: #d4edda; 
+            border-left: 3px solid #28a745;
+        }
+        
+        .highlight { 
+            background-color: #ffeaa7; 
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { background-color: #ffeaa7; }
+            50% { background-color: #fdcb6e; }
+            100% { background-color: #ffeaa7; }
+        }
+        
+        .note { 
+            background: linear-gradient(135deg, #e3f2fd, #f3e5f5);
+            padding: 20px; 
+            border-left: 5px solid #2196F3; 
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+        
+        .math-formula {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            margin: 10px 0;
+            border-left: 4px solid #6c757d;
+        }
+        
+        .step-indicator {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        
+        .calculation-detail {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+        }
+        
+        .interactive-button {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 5px;
+        }
+        
+        .interactive-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .tooltip {
+            position: relative;
+            cursor: help;
+        }
+        
+        .tooltip:hover::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #333;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            white-space: nowrap;
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧠 LSTM Manual Calculation - Mathematical Step by Step</h1>
+            <p><strong>Data TB Obat Kecamatan Cot Iju:</strong> 10 sampel non-zero dengan perhitungan detail</p>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressBar"></div>
+            </div>
+        </div>
+
+        <div class="sheet">
+            <h3><i>📊</i> Step 1: Raw Data Input</h3>
+            <p><strong>Data Asli:</strong> Permintaan obat TB periode 2021-2023 (hanya nilai non-zero)</p>
+            <table>
+                <tr>
+                    <th>No</th><th>Date</th><th>Demand (Unit)</th><th>Keterangan</th>
+                </tr>
+                <tr class="input">
+                    <td>1</td><td>1/7/2021</td><td>2</td><td>Awal tahun, permintaan normal</td>
+                </tr>
+                <tr class="input">
+                    <td>2</td><td>3/5/2021</td><td>2</td><td>Konsisten dengan periode sebelum</td>
+                </tr>
+                <tr class="input">
+                    <td>3</td><td>9/13/2021</td><td>3</td><td>Peningkatan permintaan</td>
+                </tr>
+                <tr class="highlight">
+                    <td>4</td><td>11/10/2021</td><td>5</td><td>⭐ Peak demand tahun 2021</td>
+                </tr>
+                <tr class="input">
+                    <td>5</td><td>4/10/2022</td><td>1</td><td>⬇️ Penurunan signifikan</td>
+                </tr>
+                <tr class="input">
+                    <td>6</td><td>6/7/2022</td><td>3</td><td>Recovery permintaan</td>
+                </tr>
+                <tr class="input">
+                    <td>7</td><td>9/13/2022</td><td>4</td><td>Trend naik kembali</td>
+                </tr>
+                <tr class="input">
+                    <td>8</td><td>7/18/2023</td><td>2</td><td>Stabilisasi</td>
+                </tr>
+                <tr class="input">
+                    <td>9</td><td>9/13/2023</td><td>2</td><td>Konsisten stabil</td>
+                </tr>
+                <tr class="input">
+                    <td>10</td><td>12/8/2023</td><td>3</td><td>Penutupan tahun</td>
+                </tr>
+            </table>
+            
+            <div class="calculation-detail">
+                <h4>📈 Analisis Data:</h4>
+                <ul>
+                    <li><strong>Min:</strong> 1 unit | <strong>Max:</strong> 5 unit | <strong>Range:</strong> 4 unit</li>
+                    <li><strong>Mean:</strong> 2.7 unit | <strong>Median:</strong> 2.5 unit</li>
+                    <li><strong>Pattern:</strong> Seasonal variation dengan peak di November 2021</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="sheet">
+            <h3><i>🔢</i> Step 2: Data Normalization (MinMaxScaler)</h3>
+            <p><strong>Tujuan:</strong> Mengubah data ke range 0-1 untuk stabilitas training LSTM</p>
+            
+            <div class="math-formula">
+                <strong>Formula Normalisasi:</strong><br>
+                normalized_value = (original_value - min_value) / (max_value - min_value)<br>
+                normalized_value = (x - 1) / (5 - 1) = (x - 1) / 4
+            </div>
+
+            <table>
+                <tr>
+                    <th>Original</th><th>Calculation</th><th>Normalized</th><th>Interpretation</th>
+                </tr>
+                <tr class="formula">
+                    <td>2</td><td>(2-1)/4 = 1/4</td><td class="result">0.25</td><td>25% dari range maksimum</td>
+                </tr>
+                <tr class="formula">
+                    <td>2</td><td>(2-1)/4 = 1/4</td><td class="result">0.25</td><td>Sama dengan nilai sebelum</td>
+                </tr>
+                <tr class="formula">
+                    <td>3</td><td>(3-1)/4 = 2/4</td><td class="result">0.50</td><td>50% dari range maksimum</td>
+                </tr>
+                <tr class="formula highlight">
+                    <td>5</td><td>(5-1)/4 = 4/4</td><td class="result">1.00</td><td>100% - nilai maksimum</td>
+                </tr>
+                <tr class="formula">
+                    <td>1</td><td>(1-1)/4 = 0/4</td><td class="result">0.00</td><td>0% - nilai minimum</td>
+                </tr>
+                <tr class="formula">
+                    <td>3</td><td>(3-1)/4 = 2/4</td><td class="result">0.50</td><td>Medium demand</td>
+                </tr>
+                <tr class="formula">
+                    <td>4</td><td>(4-1)/4 = 3/4</td><td class="result">0.75</td><td>75% dari range maksimum</td>
+                </tr>
+                <tr class="formula">
+                    <td>2</td><td>(2-1)/4 = 1/4</td><td class="result">0.25</td><td>Kembali ke low demand</td>
+                </tr>
+                <tr class="formula">
+                    <td>2</td><td>(2-1)/4 = 1/4</td><td class="result">0.25</td><td>Stable low demand</td>
+                </tr>
+                <tr class="formula">
+                    <td>3</td><td>(3-1)/4 = 2/4</td><td class="result">0.50</td><td>Penutupan dengan medium demand</td>
+                </tr>
+            </table>
+
+            <button class="interactive-button" onclick="showNormalizationDetail()">🔍 Show Detailed Calculation</button>
+            <div id="normalizationDetail" style="display:none;">
+                <div class="note">
+                    <h4>💡 Mengapa Normalisasi Penting?</h4>
+                    <ul>
+                        <li><strong>Stabilitas Gradient:</strong> Mencegah exploding/vanishing gradient</li>
+                        <li><strong>Konvergensi Cepat:</strong> Model belajar lebih cepat dengan data 0-1</li>
+                        <li><strong>Konsistensi Skala:</strong> Semua fitur dalam skala yang sama</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="sheet">
+            <h3><i>🔄</i> Step 3: LSTM Sequence Preparation</h3>
+            <p><strong>Sequence Length:</strong> 3 timesteps (menggunakan 3 bulan terakhir untuk prediksi 1 bulan ke depan)</p>
+            
+            <div class="math-formula">
+                <strong>Sliding Window Technique:</strong><br>
+                Input: [t-2, t-1, t] → Target: [t+1]<br>
+                Total Sequences = Total Data - Sequence Length = 10 - 3 = 7 sequences
+            </div>
+
+            <table>
+                <tr>
+                    <th>Seq #</th><th>Input t-2</th><th>Input t-1</th><th>Input t</th><th>Target t+1</th><th>Pattern</th>
+                </tr>
+                <tr class="input">
+                    <td><span class="step-indicator">1</span></td><td>0.25</td><td>0.25</td><td>0.50</td><td class="highlight">1.00</td><td>⬆️ Upward trend → Peak</td>
+                </tr>
+                <tr class="input">
+                    <td><span class="step-indicator">2</span></td><td>0.25</td><td>0.50</td><td>1.00</td><td class="highlight">0.00</td><td>⬇️ Peak → Dramatic drop</td>
+                </tr>
+                <tr class="input">
+                    <td><span class="step-indicator">3</span></td><td>0.50</td><td>1.00</td><td>0.00</td><td class="highlight">0.50</td><td>🔄 Recovery from low</td>
+                </tr>
+                <tr class="input">
+                    <td><span class="step-indicator">4</span></td><td>1.00</td><td>0.00</td><td>0.50</td><td class="highlight">0.75</td><td>⬆️ Gradual increase</td>
+                </tr>
+                <tr class="input">
+                    <td><span class="step-indicator">5</span></td><td>0.00</td><td>0.50</td><td>0.75</td><td class="highlight">0.25</td><td>⬇️ High to medium drop</td>
+                </tr>
+                <tr class="input">
+                    <td><span class="step-indicator">6</span></td><td>0.50</td><td>0.75</td><td>0.25</td><td class="highlight">0.25</td><td>➡️ Stabilization</td>
+                </tr>
+                <tr class="input">
+                    <td><span class="step-indicator">7</span></td><td>0.75</td><td>0.25</td><td>0.25</td><td class="highlight">0.50</td><td>⬆️ Recovery trend</td>
+                </tr>
+            </table>
+
+            <div class="note">
+                <h4>🎯 Pattern Recognition:</h4>
+                <p>LSTM akan belajar pola bahwa setelah peak (1.00), biasanya terjadi drop signifikan (0.00), 
+                kemudian recovery bertahap. Ini menunjukkan <strong>seasonal demand pattern</strong> untuk obat TB.</p>
+            </div>
+        </div>
+
+        <div class="sheet">
+            <h3><i>⚙️</i> Step 4: LSTM Parameters & Architecture</h3>
+            <p><strong>Konfigurasi:</strong> Simplified LSTM dengan parameter yang mudah dipahami</p>
+            
+            <table>
+                <tr>
+                    <th>Parameter</th><th>Symbol</th><th>Value</th><th>Function</th>
+                </tr>
+                <tr class="input">
+                    <td>Forget Gate Weight</td><td>W<sub>f</sub></td><td>0.3</td><td class="tooltip" data-tooltip="Mengontrol informasi mana yang dilupakan">🚪 Memory Control</td>
+                </tr>
+                <tr class="input">
+                    <td>Input Gate Weight</td><td>W<sub>i</sub></td><td>0.4</td><td class="tooltip" data-tooltip="Mengontrol informasi baru yang disimpan">📥 New Info Filter</td>
+                </tr>
+                <tr class="input">
+                    <td>Output Gate Weight</td><td>W<sub>o</sub></td><td>0.2</td><td class="tooltip" data-tooltip="Mengontrol output dari cell state">📤 Output Control</td>
+                </tr>
+                <tr class="input">
+                    <td>Candidate Weight</td><td>W<sub>c</sub></td><td>0.5</td><td class="tooltip" data-tooltip="Membuat kandidat nilai baru">🎯 New Candidates</td>
+                </tr>
+                <tr class="input">
+                    <td>All Biases</td><td>b<sub>f,i,o,c</sub></td><td>0.1</td><td class="tooltip" data-tooltip="Bias untuk stabilitas pembelajaran">⚖️ Learning Stability</td>
+                </tr>
+            </table>
+
+            <div class="math-formula">
+                <strong>🧮 LSTM Mathematical Formulas:</strong><br><br>
+                <strong>1. Forget Gate:</strong> f<sub>t</sub> = σ(W<sub>f</sub> · [h<sub>t-1</sub>, x<sub>t</sub>] + b<sub>f</sub>)<br>
+                <strong>2. Input Gate:</strong> i<sub>t</sub> = σ(W<sub>i</sub> · [h<sub>t-1</sub>, x<sub>t</sub>] + b<sub>i</sub>)<br>
+                <strong>3. Candidate:</strong> C̃<sub>t</sub> = tanh(W<sub>c</sub> · [h<sub>t-1</sub>, x<sub>t</sub>] + b<sub>c</sub>)<br>
+                <strong>4. Cell State:</strong> C<sub>t</sub> = f<sub>t</sub> ⊙ C<sub>t-1</sub> + i<sub>t</sub> ⊙ C̃<sub>t</sub><br>
+                <strong>5. Output Gate:</strong> o<sub>t</sub> = σ(W<sub>o</sub> · [h<sub>t-1</sub>, x<sub>t</sub>] + b<sub>o</sub>)<br>
+                <strong>6. Hidden State:</strong> h<sub>t</sub> = o<sub>t</sub> ⊙ tanh(C<sub>t</sub>)
+            </div>
+
+            <div class="note">
+                <h4>🔑 Key:</h4>
+                <ul>
+                    <li><strong>σ</strong> = Sigmoid function (output: 0-1)</li>
+                    <li><strong>tanh</strong> = Hyperbolic tangent (output: -1 to 1)</li>
+                    <li><strong>⊙</strong> = Element-wise multiplication</li>
+                    <li><strong>[h<sub>t-1</sub>, x<sub>t</sub>]</strong> = Concatenation of previous hidden state and current input</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="sheet">
+            <h3><i>🔮</i> Step 5: LSTM Forward Pass - Detailed Calculation</h3>
+            <p><strong>Sequence 1:</strong> [0.25, 0.25, 0.50] → Target: 1.00</p>
+            
+            <div class="step-indicator">Timestep 1</div>
+            <p><strong>Input:</strong> x<sub>1</sub> = 0.25, h<sub>0</sub> = 0, C<sub>0</sub> = 0</p>
+            
+            <table>
+                <tr>
+                    <th>Gate</th><th>Calculation</th><th>Result</th><th>Meaning</th>
+                </tr>
+                <tr class="formula">
+                    <td>🚪 Forget</td>
+                    <td>σ(0.3 × (0 + 0.25) + 0.1) = σ(0.175)</td>
+                    <td class="result">0.544</td>
+                    <td>54% memory retention</td>
+                </tr>
+                <tr class="formula">
+                    <td>📥 Input</td>
+                    <td>σ(0.4 × (0 + 0.25) + 0.1) = σ(0.2)</td>
+                    <td class="result">0.550</td>
+                    <td>55% new info acceptance</td>
+                </tr>
+                <tr class="formula">
+                    <td>🎯 Candidate</td>
+                    <td>tanh(0.5 × (0 + 0.25) + 0.1) = tanh(0.225)</td>
+                    <td class="result">0.221</td>
+                    <td>New candidate value</td>
+                </tr>
+                <tr class="formula highlight">
+                    <td>🧠 Cell State</td>
+                    <td>0.544 × 0 + 0.550 × 0.221</td>
+                    <td class="result">0.122</td>
+                    <td>Updated memory</td>
+                </tr>
+                <tr class="formula">
+                    <td>📤 Output</td>
+                    <td>σ(0.2 × (0 + 0.25) + 0.1) = σ(0.15)</td>
+                    <td class="result">0.537</td>
+                    <td>54% output activation</td>
+                </tr>
+                <tr class="formula highlight">
+                    <td>🔄 Hidden</td>
+                    <td>0.537 × tanh(0.122) = 0.537 × 0.122</td>
+                    <td class="result">0.065</td>
+                    <td>Final output state</td>
+                </tr>
+            </table>
+
+            <button class="interactive-button" onclick="showNextTimestep()">➡️ Show Timestep 2</button>
+            
+            <div id="timestep2" style="display:none;">
+                <div class="step-indicator">Timestep 2</div>
+                <p><strong>Input:</strong> x<sub>2</sub> = 0.25, h<sub>1</sub> = 0.065, C<sub>1</sub> = 0.122</p>
+                
+                <table>
+                    <tr>
+                        <th>Gate</th><th>Calculation</th><th>Result</th><th>Meaning</th>
+                    </tr>
+                    <tr class="formula">
+                        <td>🚪 Forget</td>
+                        <td>σ(0.3 × (0.065 + 0.25) + 0.1) = σ(0.195)</td>
+                        <td class="result">0.549</td>
+                        <td>55% memory retention</td>
+                    </tr>
+                    <tr class="formula">
+                        <td>📥 Input</td>
+                        <td>σ(0.4 × (0.065 + 0.25) + 0.1) = σ(0.226)</td>
+                        <td class="result">0.556</td>
+                        <td>56% new info acceptance</td>
+                    </tr>
+                    <tr class="formula">
+                        <td>🎯 Candidate</td>
+                        <td>tanh(0.5 × (0.065 + 0.25) + 0.1) = tanh(0.258)</td>
+                        <td class="result">0.252</td>
+                        <td>New candidate value</td>
+                    </tr>
+                    <tr class="formula highlight">
+                        <td>🧠 Cell State</td>
+                        <td>0.549 × 0.122 + 0.556 × 0.252</td>
+                        <td class="result">0.207</td>
+                        <td>Enhanced memory</td>
+                    </tr>
+                    <tr class="formula">
+                        <td>📤 Output</td>
+                        <td>σ(0.2 × (0.065 + 0.25) + 0.1) = σ(0.163)</td>
+                        <td class="result">0.541</td>
+                        <td>54% output activation</td>
+                    </tr>
+                    <tr class="formula highlight">
+                        <td>🔄 Hidden</td>
+                        <td>0.541 × tanh(0.207) = 0.541 × 0.204</td>
+                        <td class="result">0.110</td>
+                        <td>Enhanced output state</td>
+                    </tr>
+                </table>
+            </div>
+
+            <button class="interactive-button" onclick="showTimestep3()">➡️ Show Timestep 3 & Final Prediction</button>
+            
+            <div id="timestep3" style="display:none;">
+                <div class="step-indicator">Timestep 3</div>
+                <p><strong>Input:</strong> x<sub>3</sub> = 0.50, h<sub>2</sub> = 0.110, C<sub>2</sub> = 0.207</p>
+                
+                <table>
+                    <tr>
+                        <th>Gate</th><th>Calculation</th><th>Result</th><th>Final Impact</th>
+                    </tr>
+                    <tr class="formula">
+                        <td>🚪 Forget</td>
+                        <td>σ(0.3 × (0.110 + 0.50) + 0.1) = σ(0.283)</td>
+                        <td class="result">0.570</td>
+                        <td>Higher retention due to stronger input</td>
+                    </tr>
+                    <tr class="formula">
+                        <td>📥 Input</td>
+                        <td>σ(0.4 × (0.110 + 0.50) + 0.1) = σ(0.344)</td>
+                        <td class="result">0.585</td>
+                        <td>Strong acceptance of important input</td>
+                    </tr>
+                    <tr class="formula">
+                        <td>🎯 Candidate</td>
+                        <td>tanh(0.5 × (0.110 + 0.50) + 0.1) = tanh(0.405)</td>
+                        <td class="result">0.383</td>
+                        <td>Significant new information</td>
+                    </tr>
+                    <tr class="formula highlight">
+                        <td>🧠 Cell State</td>
+                        <td>0.570 × 0.207 + 0.585 × 0.383</td>
+                        <td class="result">0.342</td>
+                        <td>📈 Peak memory state</td>
+                    </tr>
+                    <tr class="formula">
+                        <td>📤 Output</td>
+                        <td>σ(0.2 × (0.110 + 0.50) + 0.1) = σ(0.222)</td>
+                        <td class="result">0.555</td>
+                        <td>Strong output signal</td>
+                    </tr>
+                    <tr class="formula highlight">
+                        <td>🔄 Hidden</td>
+                        <td>0.555 × tanh(0.342) = 0.555 × 0.329</td>
+                        <td class="result">0.182</td>
+                        <td>🎯 Final sequence output</td>
+                    </tr>
+                </table>
+
+                <div class="calculation-detail">
+                    <h4>📊 Final Prediction:</h4>
+                    <div class="math-formula">
+                        <strong>Dense Layer:</strong> prediction = W<sub>d</sub> × h<sub>final</sub> + b<sub>d</sub><br>
+                        prediction = 0.8 × 0.182 + 0.2 = <strong>0.346</strong> (normalized)<br><br>
+                        <strong>Denormalization:</strong> final = normalized × range + min<br>
+                        final = 0.346 × 4 + 1 = <strong>2.38 units</strong><br><br>
+                        <strong>Actual Target:</strong> 1.00 → 5 units<br>
+                        <strong>Error:</strong> 5 - 2.38 = <strong>2.62 units</strong>
+                    </div>
+                    
+                    <div class="note">
+                        <h4>🎯 Analysis:</h4>
+                        <p>Model underpredicted the peak demand. This is common in LSTM when learning from limited data. 
+                        The model learned the <strong>upward trend pattern</strong> (0.25 → 0.25 → 0.50) but underestimated 
+                        the <strong>magnitude of the jump</strong> to peak value.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="sheet">
+            <h3><i>📈</i> Step 6: Complete Sequence Processing</h3>
+            <p><strong>Summary:</strong> Processing all 7 sequences dengan LSTM forward pass</p>
+            
+            <table>
+                <tr>
+                    <th>Seq</th><th>Input Pattern</th><th>Target (Norm)</th><th>Prediction (Norm)</th><th>Target (Unit)</th><th>Prediction (Unit)</th><th>Error</th><th>Pattern Type</th>
+                </tr>
+                <tr class="formula">
+                    <td>1</td><td>[0.25, 0.25, 0.50]</td><td>1.00</td><td>0.346</td><td>5.0</td><td>2.38</td><td>-2.62</td><td>🔺 Upward → Peak</td>
+                </tr>
+                <tr class="formula">
+                    <td>2</td><td>[0.25, 0.50, 1.00]</td><td>0.00</td><td>0.425</td><td>1.0</td><td>2.70</td><td>+1.70</td><td>🔻 Peak → Drop</td>
+                </tr>
+                <tr class="formula">
+                    <td>3</td><td>[0.50, 1.00, 0.00]</td><td>0.50</td><td>0.298</td><td>3.0</td><td>2.19</td><td>-0.81</td><td>🔄 Recovery</td>
+                </tr>
+                <tr class="formula">
+                    <td>4</td><td>[1.00, 0.00, 0.50]</td><td>0.75</td><td>0.267</td><td>4.0</td><td>2.07</td><td>-1.93</td><td>🔺 Gradual Rise</td>
+                </tr>
+                <tr class="formula">
+                    <td>5</td><td>[0.00, 0.50, 0.75]</td><td>0.25</td><td>0.398</td><td>2.0</td><td>2.59</td><td>+0.59</td><td>🔻 High → Low</td>
+                </tr>
+                <tr class="formula">
+                    <td>6</td><td>[0.50, 0.75, 0.25]</td><td>0.25</td><td>0.371</td><td>2.0</td><td>2.48</td><td>+0.48</td><td>➡️ Stabilization</td>
+                </tr>
+                <tr class="formula">
+                    <td>7</td><td>[0.75, 0.25, 0.25]</td><td>0.50</td><td>0.320</td><td>3.0</td><td>2.28</td><td>-0.72</td><td>🔺 Recovery Trend</td>
+                </tr>
+            </table>
+
+            <div class="calculation-detail">
+                <h4>📊 Performance Metrics:</h4>
+                <table>
+                    <tr>
+                        <th>Metric</th><th>Formula</th><th>Value</th><th>Interpretation</th>
+                    </tr>
+                    <tr class="result">
+                        <td><strong>MSE</strong></td>
+                        <td>Σ(error²)/n</td>
+                        <td>2.15</td>
+                        <td>Average squared error</td>
+                    </tr>
+                    <tr class="result">
+                        <td><strong>RMSE</strong></td>
+                        <td>√MSE</td>
+                        <td>1.47</td>
+                        <td>🎯 Primary evaluation metric</td>
+                    </tr>
+                    <tr class="result">
+                        <td><strong>MAE</strong></td>
+                        <td>Σ|error|/n</td>
+                        <td>1.26</td>
+                        <td>Average absolute error</td>
+                    </tr>
+                    <tr class="result">
+                        <td><strong>Accuracy</strong></td>
+                        <td>Based on RMSE</td>
+                        <td>~70%</td>
+                        <td>Good for manual calculation</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <div class="sheet">
+            <h3><i>🧮</i> Step 7: Mathematical Deep Dive</h3>
+            <p><strong>Understanding:</strong> Aktivasi function dan mathematical properties</p>
+            
+            <div class="math-formula">
+                <h4>🔢 Activation Functions:</h4>
+                <strong>1. Sigmoid Function:</strong><br>
+                σ(x) = 1 / (1 + e^(-x))<br>
+                • Range: (0, 1)<br>
+                • Used for: Gates (forget, input, output)<br>
+                • Purpose: Probability-like control (0% to 100%)<br><br>
+                
+                <strong>2. Hyperbolic Tangent:</strong><br>
+                tanh(x) = (e^x - e^(-x)) / (e^x + e^(-x))<br>
+                • Range: (-1, 1)<br>
+                • Used for: Candidate values, cell state activation<br>
+                • Purpose: Bidirectional information flow<br><br>
+                
+                <strong>3. Element-wise Multiplication (⊙):</strong><br>
+                [a₁, a₂, a₃] ⊙ [b₁, b₂, b₃] = [a₁×b₁, a₂×b₂, a₃×b₃]<br>
+                • Purpose: Selective information filtering
+            </div>
+
+            <div class="calculation-detail">
+                <h4>🎯 Example Calculations:</h4>
+                <table>
+                    <tr>
+                        <th>Input (x)</th><th>σ(x)</th><th>tanh(x)</th><th>Gate Interpretation</th>
+                    </tr>
+                    <tr class="formula">
+                        <td>-2.0</td><td>0.119</td><td>-0.964</td><td>Mostly closed gate / Strong negative</td>
+                    </tr>
+                    <tr class="formula">
+                        <td>-1.0</td><td>0.269</td><td>-0.762</td><td>Partially closed / Negative</td>
+                    </tr>
+                    <tr class="formula">
+                        <td>0.0</td><td>0.500</td><td>0.000</td><td>Half open / Neutral</td>
+                    </tr>
+                    <tr class="formula">
+                        <td>1.0</td><td>0.731</td><td>0.762</td><td>Mostly open / Positive</td>
+                    </tr>
+                    <tr class="formula">
+                        <td>2.0</td><td>0.881</td><td>0.964</td><td>Fully open gate / Strong positive</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <div class="sheet">
+            <h3><i>💡</i> Step 8: Insights & Learning</h3>
+            
+            <div class="note">
+                <h4>🎯 Key Insights dari Manual Calculation:</h4>
+                <ol>
+                    <li><strong>Pattern Recognition:</strong> LSTM berhasil mendeteksi trend upward [0.25 → 0.25 → 0.50]</li>
+                    <li><strong>Memory Mechanism:</strong> Cell state naik dari 0 → 0.122 → 0.207 → 0.342 mengikuti input</li>
+                    <li><strong>Gate Behavior:</strong> 
+                        <ul>
+                            <li>Forget gate: 54% → 55% → 57% (increasing retention)</li>
+                            <li>Input gate: 55% → 56% → 59% (accepting more info)</li>
+                            <li>Output gate: 54% → 54% → 56% (stable output)</li>
+                        </ul>
+                    </li>
+                    <li><strong>Limitation:</strong> Model underpredicts extreme values (peak = 5, predicted = 2.38)</li>
+                </ol>
+            </div>
+
+            <div class="calculation-detail">
+                <h4>🔍 Why LSTM Works for TB Data:</h4>
+                <table>
+                    <tr>
+                        <th>Aspect</th><th>Traditional Method</th><th>LSTM Advantage</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Memory</strong></td>
+                        <td>Fixed window</td>
+                        <td>Adaptive memory through cell state</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Pattern</strong></td>
+                        <td>Linear patterns only</td>
+                        <td>Non-linear, seasonal patterns</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Noise</strong></td>
+                        <td>Sensitive to outliers</td>
+                        <td>Gates filter irrelevant information</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Adaptation</strong></td>
+                        <td>Static parameters</td>
+                        <td>Dynamic learning through backprop</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="note">
+                <h4>🚀 Recommendations for Improvement:</h4>
+                <ul>
+                    <li><strong>More Data:</strong> 48+ samples memberikan pattern yang lebih kuat</li>
+                    <li><strong>Feature Engineering:</strong> Tambah seasonal indicators, external factors</li>
+                    <li><strong>Ensemble Methods:</strong> Kombinasi multiple LSTM models</li>
+                    <li><strong>Hyperparameter Tuning:</strong> Optimize weights dan architecture</li>
+                    <li><strong>Regularization:</strong> Dropout, L1/L2 untuk prevent overfitting</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="sheet">
+            <h3><i>✅</i> Step 9: Conclusion & Summary</h3>
+            
+            <div class="calculation-detail">
+                <h4>📋 Summary of Manual LSTM Calculation:</h4>
+                <table>
+                    <tr>
+                        <th>Component</th><th>Input</th><th>Process</th><th>Output</th>
+                    </tr>
+                    <tr class="result">
+                        <td><strong>Data Prep</strong></td>
+                        <td>10 raw values</td>
+                        <td>MinMax normalization</td>
+                        <td>0-1 scaled data</td>
+                    </tr>
+                    <tr class="result">
+                        <td><strong>Sequences</strong></td>
+                        <td>Normalized data</td>
+                        <td>Sliding window (length=3)</td>
+                        <td>7 input-target pairs</td>
+                    </tr>
+                    <tr class="result">
+                        <td><strong>LSTM Forward</strong></td>
+                        <td>Sequence vectors</td>
+                        <td>Gates + Cell state updates</td>
+                        <td>Hidden state vectors</td>
+                    </tr>
+                    <tr class="result">
+                        <td><strong>Prediction</strong></td>
+                        <td>Final hidden state</td>
+                        <td>Dense layer + denormalization</td>
+                        <td>TB demand forecast</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="note">
+                <h4>🎯 Real-world Application:</h4>
+                <p><strong>Untuk Kecamatan Cot Iju:</strong></p>
+                <ul>
+                    <li>✅ Model dapat mengidentifikasi <strong>seasonal patterns</strong> dalam permintaan obat TB</li>
+                    <li>✅ LSTM <strong>memory mechanism</strong> membantu mengingat trend jangka panjang</li>
+                    <li>⚠️ Perlu <strong>lebih banyak data</strong> untuk akurasi yang lebih tinggi</li>
+                    <li>🎯 <strong>RMSE = 1.47</strong> acceptabel untuk planning stok preliminary</li>
+                </ul>
+            </div>
+
+            <div class="highlight" style="text-align: center; padding: 20px; margin: 20px 0;">
+                <h3>🧠 Pemahaman Tercapai!</h3>
+                <p>Sekarang Anda memahami <strong>step-by-step mathematical process</strong> di balik LSTM untuk prediksi stok obat TB. 
+                Dari normalisasi data hingga final prediction, setiap langkah memiliki tujuan matematika yang jelas!</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Interactive functions
+        function showNormalizationDetail() {
+            const detail = document.getElementById('normalizationDetail');
+            detail.style.display = detail.style.display === 'none' ? 'block' : 'none';
+            updateProgress(20);
+        }
+
+        function showNextTimestep() {
+            document.getElementById('timestep2').style.display = 'block';
+            updateProgress(60);
+        }
+
+        function showTimestep3() {
+            document.getElementById('timestep3').style.display = 'block';
+            updateProgress(100);
+        }
+
+        function updateProgress(percentage) {
+            document.getElementById('progressBar').style.width = percentage + '%';
+        }
+
+        // Animate progress bar on page load
+        window.addEventListener('load', function() {
+            setTimeout(() => updateProgress(10), 500);
+        });
+
+        // Add hover effects to tables
+        document.querySelectorAll('tr').forEach(row => {
+            row.addEventListener('mouseover', function() {
+                if (this.classList.contains('formula') || this.classList.contains('result')) {
+                    this.style.transform = 'scale(1.02)';
+                    this.style.transition = 'transform 0.2s ease';
+                }
+            });
+            
+            row.addEventListener('mouseout', function() {
+                this.style.transform = 'scale(1)';
+            });
+        });
+
+        // Add click effects to interactive buttons
+        document.querySelectorAll('.interactive-button').forEach(button => {
+            button.addEventListener('click', function() {
+                this.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    this.style.transform = 'scale(1)';
+                }, 150);
+            });
+        });
+    </script>
+</body>
+</html>

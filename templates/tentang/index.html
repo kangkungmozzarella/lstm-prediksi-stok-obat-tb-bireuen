@@ -1,0 +1,404 @@
+{% extends "layouts/main_layout.html" %}
+
+{% block title %}Tentang - LSTM Prediksi Stok Obat TB{% endblock %}
+
+{% block content %}
+<div class="row gy-4">
+    <div class="col-lg-12">
+        <!-- Hero Section -->
+        <div class="card border-0 shadow-sm mb-5">
+            <div class="card-body text-center py-5">
+                <div class="mb-4">
+                    <i class="ph-fill ph-brain text-primary" style="font-size: 4rem;"></i>
+                </div>
+                <h1 class="display-5 fw-bold text-primary mb-3">LSTM Prediksi Stok Obat TB</h1>
+                <p class="lead text-muted mb-4">
+                    Sistem Prediksi Stok Obat Tuberkulosis Menggunakan Long Short-Term Memory (LSTM) Neural Networks 
+                    dengan Evaluasi Root Mean Square Error (RMSE)
+                </p>
+                <div class="d-flex justify-content-center align-items-center gap-4 text-muted">
+                    <span><i class="ph-fill ph-map-pin me-2"></i>Kabupaten Bireuen</span>
+                    <span><i class="ph-fill ph-calendar me-2"></i>2021-2024</span>
+                    <span><i class="ph-fill ph-chart-line me-2"></i>Deep Learning</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Latar Belakang Penelitian -->
+        <div class="row gy-4 mb-5">
+            <div class="col-lg-8">
+                <div class="card h-100">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="mb-0"><i class="ph-fill ph-book-open me-2"></i>Latar Belakang Penelitian</h4>
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-3">
+                            Tuberkulosis (TB) merupakan salah satu penyakit menular yang menjadi perhatian utama kesehatan masyarakat di Indonesia, 
+                            termasuk di Kabupaten Bireuen, Provinsi Aceh. Pengelolaan stok obat TB yang efektif sangat penting untuk memastikan 
+                            ketersediaan obat yang cukup bagi pasien TB di setiap kecamatan.
+                        </p>
+                        <p class="mb-3">
+                            Ketidakpastian dalam permintaan obat TB sering menyebabkan masalah seperti kelebihan stok (overstock) yang mengakibatkan 
+                            pemborosan sumber daya, atau kekurangan stok (stockout) yang dapat mengganggu kontinuitas pengobatan pasien TB.
+                        </p>
+                        <p class="mb-0">
+                            Penelitian ini mengembangkan sistem prediksi menggunakan teknologi <strong>Long Short-Term Memory (LSTM)</strong> 
+                            untuk memprediksi kebutuhan stok obat TB berdasarkan data historis permintaan dari 20 kecamatan di Kabupaten Bireuen 
+                            periode 2021-2024.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card h-100 bg-light">
+                    <div class="card-body text-center">
+                        <div class="mb-3">
+                            <i class="ph-fill ph-target text-primary" style="font-size: 3rem;"></i>
+                        </div>
+                        <h5 class="card-title">Tujuan Penelitian</h5>
+                        <ul class="list-unstyled text-start mt-3">
+                            <li class="mb-2"><i class="ph-fill ph-check-circle text-success me-2"></i>Mengembangkan model prediksi LSTM</li>
+                            <li class="mb-2"><i class="ph-fill ph-check-circle text-success me-2"></i>Meningkatkan akurasi prediksi stok</li>
+                            <li class="mb-2"><i class="ph-fill ph-check-circle text-success me-2"></i>Optimalisasi distribusi obat TB</li>
+                            <li class="mb-0"><i class="ph-fill ph-check-circle text-success me-2"></i>Mendukung program pengendalian TB</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tentang LSTM -->
+        <div class="row gy-4 mb-5">
+            <div class="col-lg-12">
+                <div class="card">
+                    <div class="card-header bg-info text-white">
+                        <h4 class="mb-0"><i class="ph-fill ph-brain me-2"></i>Apa Itu Long Short-Term Memory (LSTM)?</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-lg-8">
+                                <p class="mb-3">
+                                    <strong>Long Short-Term Memory (LSTM)</strong> adalah jenis khusus dari Recurrent Neural Network (RNN) 
+                                    yang dirancang untuk mengatasi masalah vanishing gradient dan mampu mengingat informasi jangka panjang 
+                                    dalam data sekuensial.
+                                </p>
+                                <p class="mb-3">
+                                    LSTM sangat efektif untuk prediksi data time series seperti permintaan obat TB karena dapat menangkap 
+                                    pola temporal, tren musiman, dan ketergantungan jangka panjang dalam data historis.
+                                </p>
+                                <div class="row mt-4">
+                                    <div class="col-md-6">
+                                        <h6 class="text-primary">Keunggulan LSTM:</h6>
+                                        <ul class="list-unstyled">
+                                            <li><i class="ph-fill ph-arrow-right text-primary me-2"></i>Mengatasi vanishing gradient</li>
+                                            <li><i class="ph-fill ph-arrow-right text-primary me-2"></i>Mengingat pola jangka panjang</li>
+                                            <li><i class="ph-fill ph-arrow-right text-primary me-2"></i>Cocok untuk data time series</li>
+                                        </ul>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <h6 class="text-info">Komponen LSTM:</h6>
+                                        <ul class="list-unstyled">
+                                            <li><i class="ph-fill ph-arrow-right text-info me-2"></i>Forget Gate</li>
+                                            <li><i class="ph-fill ph-arrow-right text-info me-2"></i>Input Gate</li>
+                                            <li><i class="ph-fill ph-arrow-right text-info me-2"></i>Output Gate</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-4 text-center">
+                                <div class="bg-primary bg-opacity-10 rounded p-4">
+                                    <i class="ph-fill ph-flow-arrow text-primary" style="font-size: 4rem;"></i>
+                                    <h6 class="mt-3 text-primary">LSTM Architecture</h6>
+                                    <p class="small text-muted mb-0">
+                                        Gate mechanism untuk mengontrol aliran informasi dan mempelajari 
+                                        ketergantungan jangka panjang
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tentang RMSE -->
+        <div class="row gy-4 mb-5">
+            <div class="col-lg-12">
+                <div class="card">
+                    <div class="card-header bg-warning text-dark">
+                        <h4 class="mb-0"><i class="ph-fill ph-chart-line me-2"></i>Root Mean Square Error (RMSE) sebagai Metrik Evaluasi</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-lg-4 text-center">
+                                <div class="bg-warning bg-opacity-10 rounded p-4 mb-3">
+                                    <i class="ph-fill ph-calculator text-warning" style="font-size: 3rem;"></i>
+                                    <h6 class="mt-3 text-warning">Formula RMSE</h6>
+                                    <p class="small text-muted mb-0">√(Σ(yi - ŷi)² / n)</p>
+                                </div>
+                            </div>
+                            <div class="col-lg-8">
+                                <p class="mb-3">
+                                    <strong>Root Mean Square Error (RMSE)</strong> dipilih sebagai metrik evaluasi utama karena memberikan 
+                                    penalti yang lebih besar terhadap prediksi yang jauh dari nilai aktual. Dalam konteks prediksi stok obat TB, 
+                                    akurasi prediksi sangat penting untuk menghindari kekurangan atau kelebihan stok yang berlebihan.
+                                </p>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <h6 class="text-warning">Interpretasi RMSE:</h6>
+                                        <ul class="list-unstyled">
+                                            <li><span class="badge bg-success me-2">≤ 0.001</span>Excellent</li>
+                                            <li><span class="badge bg-info me-2">≤ 0.01</span>Very Good</li>
+                                            <li><span class="badge bg-primary me-2">≤ 0.1</span>Good</li>
+                                            <li><span class="badge bg-warning me-2">≤ 1.0</span>Fair</li>
+                                            <li><span class="badge bg-danger me-2">> 1.0</span>Poor</li>
+                                        </ul>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <h6 class="text-info">Keunggulan RMSE:</h6>
+                                        <ul class="list-unstyled">
+                                            <li><i class="ph-fill ph-check-circle text-success me-2"></i>Sensitif terhadap outlier</li>
+                                            <li><i class="ph-fill ph-check-circle text-success me-2"></i>Unit sama dengan data asli</li>
+                                            <li><i class="ph-fill ph-check-circle text-success me-2"></i>Mudah diinterpretasi</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Metodologi Penelitian -->
+        <div class="row gy-4 mb-5">
+            <div class="col-lg-12">
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h4 class="mb-0"><i class="ph-fill ph-gear me-2"></i>Metodologi Penelitian</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-lg-3 col-md-6 mb-4">
+                                <div class="text-center">
+                                    <div class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center mb-3" 
+                                         style="width: 80px; height: 80px;">
+                                        <i class="ph-fill ph-database" style="font-size: 2rem;"></i>
+                                    </div>
+                                    <h6 class="fw-bold">1. Data Collection</h6>
+                                    <p class="small text-muted">
+                                        Pengumpulan data historis permintaan obat TB dari 20 kecamatan di Kabupaten Bireuen 
+                                        periode 2021-2024
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-md-6 mb-4">
+                                <div class="text-center">
+                                    <div class="rounded-circle bg-info text-white d-inline-flex align-items-center justify-content-center mb-3" 
+                                         style="width: 80px; height: 80px;">
+                                        <i class="ph-fill ph-gear" style="font-size: 2rem;"></i>
+                                    </div>
+                                    <h6 class="fw-bold">2. Data Preprocessing</h6>
+                                    <p class="small text-muted">
+                                        Normalisasi data menggunakan MinMaxScaler, aggregasi bulanan, dan pembentukan sequences 
+                                        untuk input LSTM
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-md-6 mb-4">
+                                <div class="text-center">
+                                    <div class="rounded-circle bg-warning text-white d-inline-flex align-items-center justify-content-center mb-3" 
+                                         style="width: 80px; height: 80px;">
+                                        <i class="ph-fill ph-brain" style="font-size: 2rem;"></i>
+                                    </div>
+                                    <h6 class="fw-bold">3. Model Training</h6>
+                                    <p class="small text-muted">
+                                        Individual LSTM training per kecamatan dengan hyperparameter tuning menggunakan 
+                                        Keras Tuner untuk optimalisasi
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-md-6 mb-4">
+                                <div class="text-center">
+                                    <div class="rounded-circle bg-success text-white d-inline-flex align-items-center justify-content-center mb-3" 
+                                         style="width: 80px; height: 80px;">
+                                        <i class="ph-fill ph-chart-line" style="font-size: 2rem;"></i>
+                                    </div>
+                                    <h6 class="fw-bold">4. Evaluation</h6>
+                                    <p class="small text-muted">
+                                        Evaluasi performa model menggunakan RMSE dengan kategorisasi akurasi: 
+                                        Excellent, Good, Fair, Poor
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Spesifikasi Teknis -->
+        <div class="row gy-4 mb-5">
+            <div class="col-lg-6">
+                <div class="card h-100">
+                    <div class="card-header bg-secondary text-white">
+                        <h5 class="mb-0"><i class="ph-fill ph-code me-2"></i>Spesifikasi Teknis</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-6">
+                                <h6 class="text-primary">Framework:</h6>
+                                <ul class="list-unstyled">
+                                    <li>• TensorFlow/Keras</li>
+                                    <li>• Flask Web Framework</li>
+                                    <li>• Bootstrap 5</li>
+                                </ul>
+                            </div>
+                            <div class="col-6">
+                                <h6 class="text-primary">Libraries:</h6>
+                                <ul class="list-unstyled">
+                                    <li>• NumPy & Pandas</li>
+                                    <li>• Scikit-learn</li>
+                                    <li>• Matplotlib</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <hr>
+                        <h6 class="text-primary">Model Architecture:</h6>
+                        <ul class="list-unstyled">
+                            <li><strong>Input Layer:</strong> 12 timesteps (1 tahun data)</li>
+                            <li><strong>LSTM Layers:</strong> Multiple layers dengan dropout</li>
+                            <li><strong>Output Layer:</strong> Dense layer untuk prediksi</li>
+                            <li><strong>Activation:</strong> Linear untuk regression</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card h-100">
+                    <div class="card-header bg-secondary text-white">
+                        <h5 class="mb-0"><i class="ph-fill ph-info me-2"></i>Informasi Dataset</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-4">
+                                <div class="text-center p-3 bg-light rounded">
+                                    <h4 class="text-primary mb-1">20</h4>
+                                    <small class="text-muted">Kecamatan</small>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="text-center p-3 bg-light rounded">
+                                    <h4 class="text-success mb-1">4</h4>
+                                    <small class="text-muted">Tahun Data</small>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="text-center p-3 bg-light rounded">
+                                    <h4 class="text-warning mb-1">48</h4>
+                                    <small class="text-muted">Bulan Data</small>
+                                </div>
+                            </div>
+                        </div>
+                        <h6 class="text-dark">Fitur Dataset:</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="ph-fill ph-calendar me-2 text-primary"></i>Tanggal Distribusi</li>
+                            <li><i class="ph-fill ph-package me-2 text-success"></i>No. Batch Obat</li>
+                            <li><i class="ph-fill ph-pills me-2 text-info"></i>Satuan Obat</li>
+                            <li><i class="ph-fill ph-calendar-x me-2 text-warning"></i>Tanggal Kedaluwarsa</li>
+                            <li><i class="ph-fill ph-chart-bar me-2 text-danger"></i>Jumlah Permintaan</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Manfaat dan Dampak -->
+        <div class="row gy-4 mb-5">
+            <div class="col-lg-12">
+                <div class="card">
+                    <div class="card-header bg-dark text-white">
+                        <h4 class="mb-0"><i class="ph-fill ph-heart me-2"></i>Manfaat dan Dampak Penelitian</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-lg-4 mb-4">
+                                <div class="text-center">
+                                    <div class="bg-success bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" 
+                                         style="width: 80px; height: 80px;">
+                                        <i class="ph-fill ph-hospital text-success" style="font-size: 2rem;"></i>
+                                    </div>
+                                    <h6 class="fw-bold">Untuk Pelayanan Kesehatan</h6>
+                                    <p class="small text-muted">
+                                        Meningkatkan efisiensi distribusi obat TB, mengurangi risiko stockout, 
+                                        dan memastikan ketersediaan obat untuk pasien TB
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="col-lg-4 mb-4">
+                                <div class="text-center">
+                                    <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" 
+                                         style="width: 80px; height: 80px;">
+                                        <i class="ph-fill ph-chart-pie text-primary" style="font-size: 2rem;"></i>
+                                    </div>
+                                    <h6 class="fw-bold">Untuk Manajemen</h6>
+                                    <p class="small text-muted">
+                                        Membantu pengambilan keputusan dalam perencanaan procurement dan alokasi 
+                                        sumber daya berdasarkan prediksi yang akurat
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="col-lg-4 mb-4">
+                                <div class="text-center">
+                                    <div class="bg-info bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" 
+                                         style="width: 80px; height: 80px;">
+                                        <i class="ph-fill ph-graduation-cap text-info" style="font-size: 2rem;"></i>
+                                    </div>
+                                    <h6 class="fw-bold">Untuk Ilmu Pengetahuan</h6>
+                                    <p class="small text-muted">
+                                        Kontribusi pada pengembangan aplikasi deep learning dalam bidang kesehatan 
+                                        masyarakat dan manajemen rantai pasokan obat
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer Information -->
+        <div class="row gy-4">
+            <div class="col-lg-12">
+                <div class="card border-0 bg-light">
+                    <div class="card-body text-center py-4">
+                        <h5 class="text-primary mb-3">Sistem LSTM Prediksi Stok Obat TB</h5>
+                        <p class="text-muted mb-3">
+                            Penelitian ini dikembangkan untuk mendukung program pengendalian tuberkulosis di Kabupaten Bireuen 
+                            melalui implementasi teknologi artificial intelligence dalam manajemen stok obat.
+                        </p>
+                        <div class="d-flex justify-content-center gap-4 text-muted">
+                            <span><i class="ph-fill ph-clock me-2"></i>2021-2024</span>
+                            <span><i class="ph-fill ph-users me-2"></i>20 Kecamatan</span>
+                            <span><i class="ph-fill ph-brain me-2"></i>LSTM Neural Networks</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+@media (max-width: 768px) {
+    .display-5 {
+        font-size: 2rem;
+    }
+    
+    .lead {
+        font-size: 1rem;
+    }
+}
+</style>
+
+{% endblock %}

@@ -1,0 +1,334 @@
+{
+    "metadata": {
+        "kecamatan": "Jeumpa",
+        "training_timestamp": "2025-06-14 12:23:58",
+        "academic_mode": true,
+        "training_purpose": "Academic Research - LSTM Prediction for TB Drug Stock",
+        "methodology": "Deep Learning with LSTM Neural Networks"
+    },
+    "data_analysis": {
+        "kecamatan": "Jeumpa",
+        "total_records": 48,
+        "date_range": {
+            "start": "2021-01-07",
+            "end": "2024-12-03",
+            "duration_days": 1426,
+            "duration_months": 46.8
+        },
+        "unique_batches": 8,
+        "batch_info": {
+            "batch_list": [
+                "A003134",
+                "A003223",
+                "J13655J",
+                "SL3160",
+                "G31389J",
+                "L32999J",
+                "D41367J",
+                "D41357J"
+            ],
+            "records_per_batch": {
+                "SL3160": 12,
+                "J13655J": 12,
+                "A003223": 8,
+                "G31389J": 7,
+                "A003134": 4,
+                "L32999J": 3,
+                "D41367J": 1,
+                "D41357J": 1
+            }
+        },
+        "missing_values": {
+            "total_missing": "0",
+            "missing_by_column": {
+                "No. Batch": 0,
+                "Satuan Obat": 0,
+                "Tanggal Distribusi": 0,
+                "Ex Date": 0,
+                "Permintaan": 0
+            },
+            "missing_percentage": 0.0
+        },
+        "demand_analysis": {
+            "zero_demands": "18",
+            "zero_percentage": 37.5,
+            "non_zero_demands": "30",
+            "non_zero_percentage": 62.5,
+            "demand_stats": {
+                "min": 0,
+                "max": 15,
+                "mean": 2.3333,
+                "median": 1.5,
+                "std": 2.9124,
+                "q25": 0.0,
+                "q75": 4.0
+            }
+        },
+        "temporal_patterns": {
+            "monthly_avg": {
+                "1": 2.0,
+                "2": 0.5,
+                "3": 1.5,
+                "4": 1.25,
+                "5": 0.5,
+                "6": 3.0,
+                "7": 2.25,
+                "8": 2.5,
+                "9": 2.5,
+                "10": 2.0,
+                "11": 6.75,
+                "12": 3.25
+            },
+            "yearly_total": {
+                "2021": 23,
+                "2022": 29,
+                "2023": 29,
+                "2024": 31
+            },
+            "peak_month": "11",
+            "low_month": "2"
+        }
+    },
+    "preprocessing_documentation": {
+        "original_records": 48,
+        "processed_records": 48,
+        "monthly_records": 48,
+        "missing_values_handled": "0",
+        "missing_handling_strategy": [
+            "Forward Fill (ffill) untuk nilai berurutan",
+            "Backward Fill (bfill) untuk nilai tersisa",
+            "Zero Fill untuk nilai yang masih missing (asumsi tidak ada permintaan)"
+        ],
+        "date_range": {
+            "start": "2021-01-07",
+            "end": "2024-12-03"
+        },
+        "aggregation_method": "Monthly aggregation dengan sum, mean, count, std, min, max",
+        "features_created": [
+            "year",
+            "month",
+            "day_of_year",
+            "quarter"
+        ],
+        "monthly_stats": {
+            "total_demand_range": [
+                "0",
+                "15"
+            ],
+            "avg_demand_range": [
+                0.0,
+                15.0
+            ],
+            "frequency_range": [
+                "1",
+                "1"
+            ]
+        }
+    },
+    "data_split_documentation": {
+        "data_preparation": {
+            "total_raw_data_points": 48,
+            "total_sequences_created": 36,
+            "sequence_length": 12,
+            "feature_per_timestep": 1,
+            "target_variable": "total_demand",
+            "normalization_method": "MinMaxScaler(0,1)"
+        },
+        "train_test_split": {
+            "split_method": "Temporal Split (chronological)",
+            "test_size_percentage": 20.0,
+            "train_sequences": 28,
+            "test_sequences": 8,
+            "train_percentage": 77.78,
+            "test_percentage": 22.22,
+            "validation_split": 20.0
+        },
+        "data_characteristics": {
+            "input_shape": [
+                36,
+                12,
+                1
+            ],
+            "train_input_shape": [
+                28,
+                12,
+                1
+            ],
+            "test_input_shape": [
+                8,
+                12,
+                1
+            ],
+            "train_output_shape": [
+                28
+            ],
+            "test_output_shape": [
+                8
+            ]
+        },
+        "temporal_info": {
+            "train_period": "Sequence 1 to 28",
+            "test_period": "Sequence 29 to 36",
+            "chronological_split": true,
+            "no_data_leakage": true
+        },
+        "data_quality": {
+            "original_data_range": [
+                0.0,
+                15.0
+            ],
+            "scaled_data_range": [
+                0.0,
+                1.0
+            ],
+            "zero_values_in_original": 18,
+            "missing_values": 0
+        }
+    },
+    "hyperparameter_optimization": {
+        "method": "Random Search with Keras Tuner",
+        "trials_conducted": 5,
+        "best_parameters": {
+            "lstm_units_1": 96,
+            "lstm_units_2": 32,
+            "dropout_1": 0.1,
+            "dropout_2": 0.2,
+            "dense_units": 16,
+            "learning_rate": 0.0064523261336763725
+        },
+        "optimization_objective": "Minimize Validation Loss"
+    },
+    "training_documentation": {
+        "kecamatan": "Jeumpa",
+        "training_duration": "0:00:06.197493",
+        "epochs_completed": 14,
+        "epochs_requested": 100,
+        "early_stopping_triggered": true,
+        "final_metrics": {
+            "train_loss": 0.01398192998021841,
+            "val_loss": 0.2064710259437561,
+            "train_mse": 0.01398192998021841,
+            "val_mse": 0.2064710259437561
+        },
+        "best_metrics": {
+            "best_val_loss": 0.20253799855709076,
+            "best_val_loss_epoch": 4,
+            "best_train_loss": 0.013654161244630814,
+            "best_train_loss_epoch": 5
+        },
+        "training_config": {
+            "batch_size": 16,
+            "validation_split": 0.2,
+            "optimizer": "Adam",
+            "loss_function": "mse",
+            "callbacks": [
+                "EarlyStopping",
+                "ReduceLROnPlateau"
+            ]
+        },
+        "hyperparameters_used": {
+            "lstm_units_1": 96,
+            "lstm_units_2": 32,
+            "dropout_1": 0.1,
+            "dropout_2": 0.2,
+            "dense_units": 16,
+            "learning_rate": 0.0064523261336763725
+        },
+        "timestamp": {
+            "start": "2025-06-14 12:23:47",
+            "end": "2025-06-14 12:23:53"
+        }
+    },
+    "evaluation_documentation": {
+        "kecamatan": "Jeumpa",
+        "primary_metric": {
+            "rmse": 2.4710621580742282,
+            "rmse_interpretation": "Root Mean Square Error - Primary evaluation metric"
+        },
+        "prediction_analysis": {
+            "test_samples": 8,
+            "predictions_generated": 8,
+            "prediction_range": {
+                "min": 1.9151692390441895,
+                "max": 2.1738333702087402,
+                "mean": 2.0246095657348633,
+                "std": 0.08425570279359818
+            }
+        },
+        "actual_data_analysis": {
+            "actual_range": {
+                "min": 0.0,
+                "max": 5.0,
+                "mean": 3.875,
+                "std": 1.6153559979150107
+            }
+        },
+        "residual_analysis": {
+            "residuals_mean": 1.8503905087709427,
+            "residuals_std": 1.637743311424862,
+            "residuals_min": -2.007189989089966,
+            "residuals_max": 3.0848307609558105,
+            "mean_absolute_error": 2.352188006043434,
+            "median_absolute_error": 2.4909205436706543
+        },
+        "model_performance_categories": {
+            "excellent_predictions": 1,
+            "good_predictions": 2,
+            "fair_predictions": 2,
+            "poor_predictions": 3
+        },
+        "performance_percentages": {
+            "excellent_pct": 12.5,
+            "good_pct": 25.0,
+            "fair_pct": 25.0,
+            "poor_pct": 37.5
+        }
+    },
+    "prediction_analysis": {
+        "detailed_comparison_available": true,
+        "total_test_predictions": 8,
+        "accuracy_distribution": {
+            "Poor": 3,
+            "Fair": 2,
+            "Good": 2,
+            "Excellent": 1
+        },
+        "error_analysis": {
+            "rmse": 2.4710621580742282,
+            "mean_absolute_error": 2.352188006043434,
+            "median_absolute_error": 2.4909205436706543
+        },
+        "prediction_quality_summary": {
+            "excellent_predictions": 1,
+            "good_predictions": 2,
+            "fair_predictions": 2,
+            "poor_predictions": 3
+        }
+    },
+    "files_generated": {
+        "model_file": "models/Jeumpa_lstm_model.h5",
+        "scaler_file": "models/Jeumpa_scaler.pkl",
+        "detailed_predictions_csv": "results/Jeumpa_detailed_predictions.csv",
+        "summary_statistics_csv": "results/Jeumpa_prediction_summary.csv",
+        "enhanced_analysis_visualization": "results/Jeumpa_enhanced_analysis.png",
+        "comprehensive_prediction_visualization": "results/Jeumpa_comprehensive_analysis.png",
+        "enhanced_training_history": "results/Jeumpa_training_history_enhanced.png"
+    },
+    "research_notes": {
+        "sequence_length_rationale": "Used 12 months as input to capture seasonal patterns",
+        "train_test_split_rationale": "20.0% test split to ensure robust evaluation",
+        "rmse_focus_rationale": "RMSE selected as primary metric for academic consistency",
+        "academic_validity": "All results documented for reproducibility and peer review"
+    },
+    "config_used": {
+        "data_path": "data/",
+        "output_path": "results/",
+        "model_path": "models/",
+        "sequence_length": 12,
+        "test_size": 0.2,
+        "validation_split": 0.2,
+        "random_state": 42,
+        "academic_mode": true,
+        "overwrite_existing": true
+    }
+}

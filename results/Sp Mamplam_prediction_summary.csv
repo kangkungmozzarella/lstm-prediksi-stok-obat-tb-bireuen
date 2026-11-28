@@ -1,0 +1,10 @@
+Metric,Value
+Total Predictions,8.0
+RMSE,2.454537
+Mean Absolute Error,2.453707
+Median Absolute Error,2.447707
+Mean Percentage Error,120124.71
+Excellent Predictions,0.0
+Good Predictions,0.0
+Fair Predictions,8.0
+Poor Predictions,0.0

@@ -1,0 +1,190 @@
+{% extends "layouts/main_layout.html" %}
+
+{% block title %}Prediksi - LSTM Prediksi Stok Obat TB{% endblock %}
+
+{% block content %}
+<div class="row gy-4">
+    <div class="col-lg-12">
+        <!-- Page Title -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <h3 class="mb-0">Prediksi Permintaan Obat TB</h3>
+                <p class="text-gray-600">Prediksi permintaan obat tuberkulosis bulan depan berdasarkan data 12 bulan terakhir</p>
+                <small class="text-muted">Masukkan data permintaan 12 bulan terakhir untuk memprediksi bulan ke-13</small>
+            </div>
+        </div>
+
+        <!-- Prediction Form -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title">Input Data Prediksi</h5>
+                
+                <form action="{{ url_for('prediksi') }}" method="POST" id="predictionForm">
+                    <!-- Model Selection -->
+                    <div class="mb-4">
+                        <label class="form-label">Pilih Puskesmas</label>
+                        <select name="model_kecamatan" class="form-select" required>
+                            <option value="">-- Pilih Puskesmas --</option>
+                            {% for model in available_models %}
+                            <option value="{{ model.code }}">{{ model.name }}</option>
+                            {% endfor %}
+                        </select>
+                        <small class="text-muted">Pilih puskesmas yang sudah dilatih modelnya</small>
+                    </div>
+
+                    <!-- Input Data Grid -->
+                    <div class="mb-4">
+                        <label class="form-label">Data Permintaan 12 Bulan Terakhir</label>
+                        <div class="row">
+                            {% for i in range(1, 13) %}
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Bulan {{ i }}</label>
+                                <input type="number" name="demand_{{ i }}" class="form-control" 
+                                       min="0" step="0.01" value="0" required>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <small class="text-muted">Masukkan jumlah permintaan obat per bulan (dalam paket)</small>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="mb-3">
+                        <button type="submit" class="btn btn-primary me-2">
+                            <i class="fas fa-chart-line me-2"></i>Prediksi
+                        </button>
+                        <button type="button" class="btn btn-secondary me-2" onclick="fillSampleData()">
+                            <i class="fas fa-fill-drip me-2"></i>Isi Data Contoh
+                        </button>
+                        <button type="reset" class="btn btn-outline-secondary">
+                            <i class="fas fa-refresh me-2"></i>Reset
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Prediction Result -->
+        {% if prediction_result %}
+        <div class="card border-success">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-line me-2"></i>Hasil Prediksi - {{ prediction_result.kecamatan }}
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <!-- Main Result -->
+                    <div class="col-md-6">
+                        <div class="text-center p-4 bg-light rounded">
+                            <h6 class="text-muted mb-2">Prediksi Permintaan Bulan Depan</h6>
+                            <h2 class="text-success mb-2">{{ prediction_result.predicted_demand }}</h2>
+                            <p class="mb-1"><strong>Paket Obat TB</strong></p>
+                            <span class="badge bg-info">{{ prediction_result.interpretation }}</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Additional Info -->
+                    <div class="col-md-6">
+                        <h6>Informasi Tambahan:</h6>
+                        <ul class="list-unstyled">
+                            <li><strong>Puskesmas:</strong> {{ prediction_result.kecamatan }}</li>
+                            <li><strong>Model:</strong> LSTM Deep Learning</li>
+                            <li><strong>Input:</strong> Data 12 bulan terakhir</li>
+                            <li><strong>Metode:</strong> {{ prediction_result.confidence }}</li>
+                        </ul>
+                        
+                        {% if prediction_result.input_summary %}
+                        <h6 class="mt-3">Ringkasan Input:</h6>
+                        <ul class="list-unstyled">
+                            <li><strong>Total Input:</strong> {{ prediction_result.input_summary.total_input }}</li>
+                            <li><strong>Rata-rata:</strong> {{ prediction_result.input_summary.average_input }}</li>
+                            <li><strong>Maximum:</strong> {{ prediction_result.input_summary.max_input }}</li>
+                            <li><strong>Minimum:</strong> {{ prediction_result.input_summary.min_input }}</li>
+                        </ul>
+                        {% endif %}
+                        
+                        <div class="alert alert-info mt-3">
+                            <small>
+                                <strong>Catatan:</strong> Hasil prediksi ini berdasarkan pola historis dan dapat dipengaruhi oleh faktor eksternal yang tidak diprediksi model.
+                            </small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Input Data Summary -->
+                <div class="mt-4">
+                    <h6>Data Input yang Digunakan:</h6>
+                    <div class="row">
+                        {% for i in range(12) %}
+                        <div class="col-md-2 mb-2">
+                            <small class="text-muted">Bulan {{ i+1 }}</small>
+                            <div class="border rounded p-2 text-center">{{ prediction_result.input_data[i] }}</div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <!-- Help Instructions -->
+        <div class="card border-info">
+            <div class="card-body">
+                <h5 class="card-title text-info">
+                    <i class="fas fa-info-circle me-2"></i>Cara Menggunakan Prediksi
+                </h5>
+                <ol>
+                    <li><strong>Pilih Puskesmas</strong> yang ingin diprediksi (hanya kecamatan yang sudah dilatih modelnya)</li>
+                    <li><strong>Masukkan Data</strong> permintaan obat TB untuk 12 bulan terakhir secara berurutan</li>
+                    <li><strong>Klik Prediksi</strong> untuk mendapatkan prediksi permintaan bulan ke-13</li>
+                    <li><strong>Interpretasi Hasil</strong> sesuai dengan kebutuhan stok obat di kecamatan tersebut</li>
+                </ol>
+                
+                <div class="alert alert-warning mt-3">
+                    <strong>Penting:</strong> Pastikan data yang dimasukkan akurat dan sesuai dengan periode yang berurutan untuk hasil prediksi yang optimal.
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+function fillSampleData() {
+    // Fill with sample data for testing
+    const sampleData = [2, 0, 1, 3, 0, 2, 1, 0, 4, 1, 2, 0];
+    
+    for (let i = 1; i <= 12; i++) {
+        document.querySelector(`input[name="demand_${i}"]`).value = sampleData[i-1];
+    }
+    
+    alert('Data contoh telah diisi. Anda dapat memodifikasi nilai-nilai tersebut sesuai kebutuhan.');
+}
+
+// Form validation
+document.getElementById('predictionForm').addEventListener('submit', function(e) {
+    const kecamatan = document.querySelector('select[name="model_kecamatan"]').value;
+    if (!kecamatan) {
+        e.preventDefault();
+        alert('Silakan pilih kecamatan terlebih dahulu!');
+        return;
+    }
+    
+    // Check if at least some data is provided
+    let hasData = false;
+    for (let i = 1; i <= 12; i++) {
+        const value = parseFloat(document.querySelector(`input[name="demand_${i}"]`).value);
+        if (value > 0) {
+            hasData = true;
+            break;
+        }
+    }
+    
+    if (!hasData) {
+        const confirm = window.confirm('Semua data input adalah 0. Apakah Anda yakin ingin melanjutkan prediksi?');
+        if (!confirm) {
+            e.preventDefault();
+        }
+    }
+});
+</script>
+{% endblock %}

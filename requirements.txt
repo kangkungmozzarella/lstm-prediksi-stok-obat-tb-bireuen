@@ -1,0 +1,42 @@
+# Flask Web Framework
+Flask
+Flask-MySQLdb
+
+# Data Science & Machine Learning
+numpy
+pandas
+scikit-learn
+tensorflow
+keras
+
+# Data Visualization
+matplotlib
+seaborn
+
+# Utilities
+pickle5
+joblib
+Pillow
+
+# Database
+PyMySQL
+mysqlclient
+
+# Config
+python-dotenv
+
+# File Handling
+openpyxl
+xlrd
+
+# Other Dependencies
+Werkzeug
+Jinja2
+MarkupSafe
+click
+itsdangerous
+python-dateutil
+pytz
+six
+setuptools
+wheel

@@ -1,0 +1,294 @@
+{% extends "layouts/main_layout.html" %}
+
+{% block title %}History Pelatihan - LSTM Prediksi Stok Obat TB{% endblock %}
+
+{% block content %}
+<div class="row gy-4">
+    <div class="col-lg-12">
+        <!-- Page Title -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <h3 class="mb-0">History Pelatihan Model LSTM</h3>
+                <p class="text-gray-600">Hasil pelatihan model LSTM untuk prediksi stok obat tuberkulosis per puskesmas</p>
+                <div class="row">
+                    <div class="col-md-6">
+                        <small class="text-muted">🎓 <strong>Academic Mode:</strong> Fokus pada metrik utama RMSE</small>
+                    </div>
+                    <div class="col-md-6">
+                        <small class="text-muted">📊 <strong>Primary Metric:</strong> RMSE (Root Mean Square Error)</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Kecamatan Selection dengan Opsi Semua Kecamatan -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="mb-3">Pilih Puskesmas</h5>
+                <form action="{{ url_for('history_pelatihan') }}" method="POST">
+                    <div class="row">
+                        <!-- Opsi Semua Kecamatan -->
+                        <div class="col-md-4 mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="kecamatan" 
+                                       id="kecamatan_semua" value="semua_kecamatan"
+                                       {% if selected_kecamatan == 'semua_kecamatan' %}checked{% endif %}>
+                                <label class="form-check-label" for="kecamatan_semua">
+                                    <strong>Semua Puskesmas</strong>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        {% for kecamatan in kecamatan_list %}
+                        <div class="col-md-4 mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="kecamatan" 
+                                       id="kecamatan_{{ kecamatan.code }}" value="{{ kecamatan.code }}"
+                                       {% if kecamatan.code == selected_kecamatan %}checked{% endif %}>
+                                <label class="form-check-label" for="kecamatan_{{ kecamatan.code }}">
+                                    {{ kecamatan.name }}
+                                </label>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-eye me-2"></i>Tampilkan Hasil Training
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Training Results -->
+        {% if session_data %}
+        
+            <!-- Check if showing all kecamatan -->
+            {% if session_data.get('all_kecamatan_mode') %}
+            
+                <!-- Summary Cards untuk Semua Kecamatan -->
+                <div class="row mb-4">
+                    <div class="col-md-4">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-body text-center">
+                                <h5 class="card-title text-primary">Total Puskesmas</h5>
+                                <h3 class="text-primary">{{ session_data.summary.total_kecamatan }}</h3>
+                                <small class="text-muted">Puskesmas Terlatih</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-body text-center">
+                                <h5 class="card-title text-success">Rata-rata RMSE</h5>
+                                <h3 class="text-success">{{ "%.6f"|format(session_data.summary.avg_rmse) }}</h3>
+                                <small class="text-muted">Average Performance</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-body text-center">
+                                <h5 class="card-title text-info">Total Records</h5>
+                                <h3 class="text-info">{{ session_data.summary.total_records }}</h3>
+                                <small class="text-muted">Total Dataset</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Individual Kecamatan Results -->
+                <div class="row">
+                    {% for kec_data in session_data.individual_data %}
+                    <div class="col-md-6 mb-4">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-light">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-map-marker-alt me-2"></i>
+                                    {% if kec_data.kecamatan_name.startswith('Puskesmas') %}
+                                        {{ kec_data.kecamatan_name }}
+                                    {% else %}
+                                        Puskesmas {{ kec_data.kecamatan_name }}
+                                    {% endif %}
+                                    <span class="badge bg-{{ 'success' if kec_data.rmse <= 1.0 else 'warning' if kec_data.rmse <= 2.0 else 'danger' }} float-end">
+                                        RMSE: {{ "%.4f"|format(kec_data.rmse) }}
+                                    </span>
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                {% if kec_data.visualizations.predictions %}
+                                <div class="text-center">
+                                    <img src="data:image/png;base64,{{ kec_data.visualizations.predictions }}" 
+                                         class="img-fluid" 
+                                         alt="Predictions for {% if kec_data.kecamatan_name.startswith('Puskesmas') %}{{ kec_data.kecamatan_name }}{% else %}Puskesmas {{ kec_data.kecamatan_name }}{% endif %}"
+                                         style="max-height: 300px;">
+                                </div>
+                                {% else %}
+                                <div class="alert alert-warning">
+                                    <i class="fas fa-exclamation-triangle me-2"></i>
+                                    Visualization tidak tersedia untuk {% if kec_data.kecamatan_name.startswith('Puskesmas') %}{{ kec_data.kecamatan_name }}{% else %}Puskesmas {{ kec_data.kecamatan_name }}{% endif %}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Kesimpulan Penelitian Card - DENGAN NUMBERING YANG JELAS -->
+                <div class="card mb-4">
+                    <div class="card-header bg-gradient-primary text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-chart-bar me-2"></i>Kesimpulan Hasil Penelitian
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="kesimpulan-numbered">
+                            <div class="point-item mb-4">
+                                <span class="point-number">1.</span>
+                                <span class="point-text">
+                                    <i class="fas fa-calculator text-primary me-2"></i>
+                                    Hasil evaluasi menggunakan metrik Root Mean Square Error (RMSE) menunjukkan tingkat rata-rata prediksi pada semua puskesmas sebesar <strong>1,939577</strong>.
+                                </span>
+                            </div>
+                            
+                            <div class="point-item mb-4">
+                                <span class="point-number">2.</span>
+                                <span class="point-text">
+                                    <i class="fas fa-trophy text-success me-2"></i>
+                                    Sedangkan puskesmas dengan nilai akurasi paling tinggi dengan rentang nilai <strong>0,46-1,06</strong> yaitu <strong>Puskesmas Juli 2, Puskesmas Juli, Puskesmas Cot Iju, dan Puskesmas Mon Keulayu</strong>.
+                                </span>
+                            </div>
+                            
+                            <div class="point-item mb-4">
+                                <span class="point-number">3.</span>
+                                <span class="point-text">
+                                    <i class="fas fa-balance-scale text-warning me-2"></i>
+                                    Untuk puskesmas dengan nilai akurasi sedang dengan rentang nilai <strong>1,08-1,99</strong> yaitu <strong>Puskesmas Psg Siblah Krung, Puskesmas Kuala, Puskesmas Jeunib, Puskesmas Peusangan Selatan, Puskesmas Makmur, dan Puskesmas Kota Juang</strong>.
+                                </span>
+                            </div>
+                            
+                            <div class="point-item mb-0">
+                                <span class="point-number">4.</span>
+                                <span class="point-text">
+                                    <i class="fas fa-exclamation-triangle text-danger me-2"></i>
+                                    Terakhir untuk puskesmas dengan akurasi terendah dengan rentang nilai <strong>2,21-3,35</strong> ada pada <strong>Puskesmas Samalanga, Puskesmas Gandapura, Puskesmas Peudada, Puskesmas Sp Mamplam, Puskesmas Kuta Blang, Puskesmas Plimbang, Puskesmas Jeumpa, Puskesmas Peusangan, Puskesmas Jangka, dan Puskesmas Pandroh</strong>.
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            {% else %}
+                <!-- Single Kecamatan Results -->
+                
+                <!-- Essential Statistics Cards - ONLY RMSE and Data Records -->
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-body text-center">
+                                <h5 class="card-title text-primary">RMSE Score</h5>
+                                {% if 'training_results' in session_data %}
+                                <h3 class="text-primary">{{ "%.6f"|format(session_data.training_results.rmse_score) }}</h3>
+                                {% else %}
+                                <h3 class="text-primary">{{ "%.6f"|format(session_data.evaluation_metrics.rmse) }}</h3>
+                                {% endif %}
+                                <small class="text-muted">Primary Evaluation Metric</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-body text-center">
+                                <h5 class="card-title text-info">Data Records</h5>
+                                {% if 'data_info' in session_data %}
+                                <h3 class="text-info">{{ session_data.data_info.total_records }}</h3>
+                                {% else %}
+                                <h3 class="text-info">{{ session_data.data_analysis.total_records }}</h3>
+                                {% endif %}
+                                <small class="text-muted">Original Dataset</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ONLY Actual vs Predicted Comparison -->
+                {% if visualizations and visualizations.predictions %}
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="fas fa-chart-line me-2"></i>Actual vs Predicted Comparison</h5>
+                        <p class="text-muted">Grafik perbandingan nilai aktual dengan prediksi model</p>
+                        <div class="text-center">
+                            <img src="data:image/png;base64,{{ visualizations.predictions }}" class="img-fluid" alt="Actual vs Predicted Comparison">
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+            {% endif %}
+
+        {% endif %}
+
+    </div>
+</div>
+
+<style>
+.bg-gradient-primary {
+    background: linear-gradient(45deg, #007bff, #0056b3);
+}
+
+.card-header.bg-success {
+    background-color: #28a745 !important;
+}
+
+.card-header.bg-warning {
+    background-color: #ffc107 !important;
+}
+
+.card-header.bg-danger {
+    background-color: #dc3545 !important;
+}
+
+.border-success {
+    border-color: #28a745 !important;
+}
+
+.border-warning {
+    border-color: #ffc107 !important;
+}
+
+.border-danger {
+    border-color: #dc3545 !important;
+}
+
+/* CUSTOM NUMBERING STYLE */
+.kesimpulan-numbered {
+    text-align: justify;
+}
+
+.point-item {
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+}
+
+.point-number {
+    background: #007bff;
+    color: white;
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    margin-right: 15px;
+    flex-shrink: 0;
+    margin-top: 3px;
+}
+
+.point-text {
+    flex: 1;
+    line-height: 1.6;
+}
+</style>
+{% endblock %}

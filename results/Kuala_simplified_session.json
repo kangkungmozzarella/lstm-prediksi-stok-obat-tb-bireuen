@@ -1,0 +1,44 @@
+{
+    "metadata": {
+        "kecamatan": "Kuala",
+        "training_timestamp": "2025-07-11 04:41:39",
+        "simplified_mode": true,
+        "training_purpose": "Academic Research - LSTM Prediction (Simplified)",
+        "focus": "RMSE Score and Basic Comparison Only"
+    },
+    "data_info": {
+        "total_records": 48,
+        "date_range": {
+            "start": "2021-01-07",
+            "end": "2024-12-17",
+            "duration_days": 1440,
+            "duration_months": 47.3
+        },
+        "monthly_aggregated": 48
+    },
+    "training_results": {
+        "rmse_score": 1.4158743422348314,
+        "training_duration": "0:00:05.167086",
+        "epochs_completed": 12,
+        "best_validation_loss": 0.13638906180858612
+    },
+    "files_generated": {
+        "model_file": "models/Kuala_lstm_model.h5",
+        "scaler_file": "models/Kuala_scaler.pkl",
+        "simple_predictions_csv": "results/Kuala_simple_predictions.csv",
+        "simple_analysis_visualization": "results/Puskesmas_Kuala_simple_analysis.png",
+        "simple_comparison_visualization": "results/Puskesmas_Kuala_simple_comparison.png",
+        "simple_training_history": "results/Puskesmas_Kuala_simple_training.png"
+    },
+    "config_used": {
+        "data_path": "data/",
+        "output_path": "results/",
+        "model_path": "models/",
+        "sequence_length": 12,
+        "test_size": 0.2,
+        "validation_split": 0.2,
+        "random_state": 42,
+        "academic_mode": true,
+        "overwrite_existing": true
+    }
+}

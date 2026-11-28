@@ -1,0 +1,136 @@
+{% extends "layouts/main_layout.html" %}
+
+{% block title %}{{ title }} - LSTM Prediksi Stok Obat TB{% endblock %}
+
+{% block content %}
+<div class="row gy-4">
+    <div class="col-lg-12">
+        <!-- Page Title -->
+        <div class="card mb-8">
+            <div class="card-body">
+                <h3 class="mb-0">Daftar Dataset</h3>
+                <p class="text-gray-600">Kelola data stok obat tuberkulosis untuk pelatihan model LSTM</p>
+            </div>
+        </div>
+
+        <!-- Filter Kecamatan -->
+        <div class="mb-4">
+            <label for="kecamatanFilter" class="form-label">Filter Puskesmas:</label>
+            <select id="kecamatanFilter" class="form-select" onchange="filterTable()">
+                <option value="">Semua Puskesmas</option>
+                {% for kecamatan in kecamatan_list %}
+                    <option value="{{ kecamatan }}">{{ kecamatan }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <!-- Tombol Unggah Dataset -->
+        <div class="mb-4">
+            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#uploadDatasetModal">
+                Unggah Dataset
+            </button>
+        </div>
+
+        <!-- Tabel Dataset -->
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table" id="datasetTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Puskesmas</th>
+                                <th>No. Batch</th>
+                                <th>Satuan Obat</th>
+                                <th>Tanggal Distribusi</th>
+                                <th>Ex Date</th>
+                                <th>Permintaan</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if datasets %}
+                                {% for dataset in datasets %}
+                                <tr>
+                                    <td>{{ dataset.id or dataset['id'] }}</td>
+                                    <td>{{ dataset.kecamatan or dataset['kecamatan'] }}</td>
+                                    <td>{{ dataset.no_batch or dataset['no_batch'] }}</td>
+                                    <td>{{ dataset.satuan_obat or dataset['satuan_obat'] }}</td>
+                                    <td>{{ dataset.tanggal_distribusi or dataset['tanggal_distribusi'] }}</td>
+                                    <td>{{ dataset.ex_date or dataset['ex_date'] }}</td>
+                                    <td>{{ dataset.permintaan or dataset['permintaan'] }}</td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="7" class="text-center">
+                                        <div class="py-4">
+                                            <i class="fas fa-database fa-3x text-muted mb-3"></i>
+                                            <h5 class="text-muted">Tidak ada data</h5>
+                                            <p class="text-muted">Silakan upload dataset terlebih dahulu</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Info Total Data -->
+                {% if datasets %}
+                <div class="mt-3">
+                    <small class="text-muted">Total: {{ datasets|length }} record(s)</small>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Unggah Dataset -->
+<div class="modal fade" id="uploadDatasetModal" tabindex="-1" aria-labelledby="uploadDatasetModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="uploadDatasetModalLabel">Unggah Dataset</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="{{ url_for('dataset_upload') }}" method="POST" enctype="multipart/form-data">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Pilih File CSV</label>
+                        <input type="file" name="file" class="form-control" accept=".csv" required>
+                    </div>
+                    <p class="text-gray-600">Format CSV harus memiliki kolom: No. Batch, Satuan Obat, Tanggal Distribusi, Ex Date, Permintaan</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-primary">Unggah</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- JavaScript untuk Filter -->
+<script>
+function filterTable() {
+    var input, filter, table, tr, td, i, txtValue;
+    input = document.getElementById("kecamatanFilter");
+    filter = input.value.toUpperCase();
+    table = document.getElementById("datasetTable");
+    tr = table.getElementsByTagName("tr");
+
+    for (i = 1; i < tr.length; i++) { // Mulai dari 1 untuk melewati header
+        td = tr[i].getElementsByTagName("td")[1]; // Kolom kedua adalah Kecamatan
+        if (td) {
+            txtValue = td.textContent || td.innerText;
+            if (filter === "" || txtValue.toUpperCase().indexOf(filter) > -1) {
+                tr[i].style.display = "";
+            } else {
+                tr[i].style.display = "none";
+            }
+        }
+    }
+}
+</script>
+{% endblock %}
